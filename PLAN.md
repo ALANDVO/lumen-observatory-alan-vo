@@ -69,7 +69,7 @@ Tests: `backend/tests/test_actor_metrics.py`
 
 ### oidc-auth — OIDC authentication with Keycloak
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Authorization code flow with PKCE

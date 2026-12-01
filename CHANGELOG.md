@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.6.1 — OIDC auth checkpoint
+
+### Added
+- **oidc-auth**: OIDC authentication with Keycloak - PKCE authorization code flow, HttpOnly SameSite cookies with CSRF protection, login/logout endpoints, FastAPI router integration, test suite (4 tests)
+
+### Fixed
+- **auth API imports**: Fixed `Redirect` import from `fastapi.responses` (unavailable in FastAPI 0.115), replaced with `starlette.responses.RedirectResponse`
+- **main.py**: Added `auth_router` inclusion and export from `backend.app.api`
+- **test_auth.py**: Created test suite with 4 tests for auth endpoints
+
+
 ## 1.6.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

@@ -1,7 +1,8 @@
 """OIDC authentication routes for Keycloak - PKCE Authorization Code Flow."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from fastapi.responses import Redirect, JSONResponse
+from typing import Optional
+from starlette.responses import RedirectResponse
 from urllib.parse import parse_qs
 
 from backend.app.core.auth import (
@@ -22,7 +23,7 @@ from backend.app.core.database import get_db
 from sqlalchemy.orm import Session
 
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(tags=["auth"])
 
 # OIDC configuration from settings
 ISSUER_URL: str = settings.OIDC_ISSUER_URL or ""
@@ -188,7 +189,7 @@ async def logout(
     # Redirect to Keycloak logout endpoint
     if ISSUER_URL:
         logout_url = ISSUER_URL.rstrip("/") + "/protocol/openid-connect/logout"
-        return Redirect(url=logout_url + "?post_logout_redirect=" + REDIRECT_URI)
+        return RedirectResponse(url=logout_url + "?post_logout_redirect=" + REDIRECT_URI)
 
     return {"status": "logged_out"}
 
