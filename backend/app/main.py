@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.core.config import settings
 from backend.app.core.database import init_db
-from backend.app.api import health_router, actors_router, metrics_router, telemetry_router
+from backend.app.api import health_router, actors_router, metrics_router, telemetry_router, auth_router
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ app.include_router(health_router)
 app.include_router(actors_router)
 app.include_router(metrics_router)
 app.include_router(telemetry_router)
+app.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 
 @app.get("/")

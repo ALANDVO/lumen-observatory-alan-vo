@@ -108,7 +108,7 @@
     {
       "id": "oidc-auth",
       "title": "OIDC authentication with Keycloak",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Authorization code flow with PKCE",
         "HttpOnly SameSite cookies with CSRF protection",
