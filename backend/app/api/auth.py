@@ -195,9 +195,25 @@ async def logout(
 
 
 @router.get("/me")
-async def me():
+async def me(request: Request):
     """Return current user info from session cookie."""
-    return {"status": "no_session", "user": None}
+    token = request.cookies.get("session_token")
+    if not token:
+        return {"status": "no_session", "user": None}
+    payload = decode_session_token(token)
+    if not payload:
+        # Clear invalid cookie
+        from starlette.responses import Response
+        # We'll return no_session; the frontend can clear the cookie
+        return {"status": "no_session", "user": None}
+    # Map payload fields to user info
+    user = {
+        "sub": payload.get("uid"),
+        "preferred_username": payload.get("preferred_username"),
+        "email": payload.get("email"),
+        "name": payload.get("name"),
+    }
+    return {"status": "authenticated", "user": user}
 
 
 def _pkce_code_verifier() -> str:
