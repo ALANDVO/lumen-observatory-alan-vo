@@ -3,7 +3,7 @@
 import secrets
 import base64
 import urllib.parse
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from urllib.parse import urlencode
 
 from jose import jwt, JWTError, ExpiredSignatureError
@@ -48,6 +48,7 @@ class UserInfo(BaseModel):
     name: Optional[str] = None
     picture: Optional[str] = None
     email_verified: Optional[bool] = None
+    roles: Optional[List[str]] = None
 
 
 # ── Auth helper ─────────────────────────────────────────────────────────────
@@ -79,6 +80,20 @@ def parse_id_token(
 
 def extract_user_info(payload: Dict[str, Any]) -> UserInfo:
     """Extract user info from decoded ID token payload."""
+    # Extract roles from Keycloak token payload
+    # Keycloak puts roles in realm_access.roles and/or resource_access[client_id].roles
+    roles: Optional[List[str]] = None
+    realm_access = payload.get("realm_access", {})
+    if isinstance(realm_access, dict) and "roles" in realm_access:
+        roles = list(realm_access["roles"])
+    resource_access = payload.get("resource_access", {})
+    if isinstance(resource_access, dict):
+        for app_id, app_data in resource_access.items():
+            if isinstance(app_data, dict) and "roles" in app_data:
+                if roles is None:
+                    roles = []
+                roles.extend(app_data["roles"])
+
     return UserInfo(
         sub=str(payload.get("sub", "")),
         preferred_username=payload.get("preferred_username"),
@@ -86,6 +101,7 @@ def extract_user_info(payload: Dict[str, Any]) -> UserInfo:
         name=payload.get("name"),
         picture=payload.get("picture"),
         email_verified=payload.get("email_verified"),
+        roles=roles,
     )
 
 
